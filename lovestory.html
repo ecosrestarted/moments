@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Moments — Romantic Countdowns & Memories</title>
+  <style>
+    :root{
+      --bg:#fff6f8; --card:#fff; --accent:#ff6b81; --accent-2:#ffd7e0; --muted:#737380; --glass:rgba(255,255,255,0.6); --radius:18px; --soft-shadow:0 10px 30px rgba(18,18,20,0.06)
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,#fff6f8 0%, #fff9fb 100%);color:#231f20}
+
+    /* Layout */
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:68px;height:68px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:30px;box-shadow:0 8px 30px rgba(255,107,129,0.12)}
+    .brand h1{margin:0;font-size:20px}
+    .brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+    .btn{padding:8px 12px;border-radius:12px;border:0;background:transparent;cursor:pointer;font-weight:700}
+    .btn.primary{background:linear-gradient(90deg, rgba(255,107,129,0.12), rgba(255,182,193,0.06));border:1px solid rgba(255,107,129,0.12)}
+
+    /* Grid */
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:18px}
+    @media (max-width:920px){.grid{grid-template-columns:1fr}.wrap{padding:14px}}
+
+    /* Panels */
+    .panel{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--soft-shadow);overflow:hidden}
+
+    /* Countdown grid */
+    .count-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .count-card{border-radius:14px;padding:14px;background:linear-gradient(180deg,#fff,#fff6f7);border:1px solid rgba(255,107,129,0.06);display:flex;flex-direction:column;gap:10px;min-height:110px;transition:transform .32s cubic-bezier(.2,.9,.2,1),box-shadow .32s}
+    .count-card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(18,18,20,0.06)}
+    .count-title{font-weight:800;color:#ff4d6d;font-size:16px}
+    .count-sub{color:var(--muted);font-size:13px}
+    .time-row{display:flex;gap:8px;flex-wrap:wrap}
+    .time-pill{background:linear-gradient(180deg,rgba(255,77,109,0.08),rgba(255,77,109,0.03));padding:8px 10px;border-radius:10px;font-weight:800;color:#ff4d6d;min-width:54px;text-align:center}
+    .card-actions{display:flex;gap:8px;margin-top:auto}
+
+    /* Gallery */
+    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
+    .thumb{position:relative;border-radius:12px;overflow:hidden;background:#f7eef0;min-height:72px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+    /* Notes */
+    .notes{display:flex;flex-direction:column;gap:8px}
+    .note{background:linear-gradient(180deg,#fff,#fff9fb);border-radius:10px;padding:10px;border:1px solid rgba(0,0,0,0.03)}
+
+    /* Surprise */
+    .surprise{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;height:160px}
+    .surprise h3{margin:0}
+
+    /* Modal / overlay */
+    #overlay{position:fixed;inset:0;background:rgba(18,18,20,0.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+    #modal{max-width:760px;width:100%;border-radius:14px;padding:18px;background:linear-gradient(180deg,#fff,#fffdfd)}
+
+    /* small controls */
+    .row{display:flex;gap:8px;align-items:center}
+    input[type=file]{display:none}
+    input[type=date], input[type=text]{padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent}
+
+    /* Animations */
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+    .reveal.visible{opacity:1;transform:none}
+    .fade{transition:opacity .4s ease,transform .4s ease}
+
+    /* small helpers */
+    .muted{color:var(--muted);font-size:13px}
+    .small{font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">❤</div>
+      <div class="brand">
+        <h1>Moments</h1>
+        <p class="subtitle">Romantic countdowns, memories & little surprises</p>
+      </div>
+      <nav>
+        <button class="btn" id="addCountdownBtn">+ Countdown</button>
+        <button class="btn primary" id="surpriseBtn">Surprise</button>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <section>
+        <div class="panel reveal" id="countsPanel">
+          <h2 style="margin-top:0">Countdowns</h2>
+          <p class="muted">Track upcoming dates you both care about. Tap a card to edit or view surprises when time reaches zero.</p>
+          <div style="height:14px"></div>
+          <div class="count-grid" id="countGrid">
+            <!-- countdown cards injected -->
+          </div>
+        </div>
+
+        <div style="height:18px"></div>
+
+        <div class="panel reveal" id="memPanel">
+          <h2 style="margin-top:0">Memory Gallery</h2>
+          <p class="muted">Photos and notes saved over time. Tap a photo to view full size.</p>
+          <div style="height:12px"></div>
+          <div class="gallery-grid" id="gallery"></div>
+          <div style="height:12px"></div>
+          <div class="row">
+            <label class="btn" for="uploadImg">Upload Photo</label>
+            <input id="uploadImg" type="file" accept="image/*" />
+            <button class="btn" id="addNoteBtn">Add Note</button>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="panel reveal" id="overview">
+          <h3 style="margin:0">Overview</h3>
+          <p class="muted small">Days together & quick stats</p>
+          <div style="height:8px"></div>
+          <div id="stats" style="display:flex;gap:8px;flex-wrap:wrap">
+            <!-- stats pills -->
+          </div>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="panel reveal" id="notesPanel">
+          <h3 style="margin:0">Recent Notes</h3>
+          <div style="height:8px"></div>
+          <div class="notes" id="notesList"></div>
+          <div style="height:8px"></div>
+          <button class="btn" id="exportBtn">Export Data</button>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="panel reveal" id="surprisePanel">
+          <h3 style="margin:0">Quick Surprise</h3>
+          <div class="surprise">
+            <h3 id="surTitle">Need a smile?</h3>
+            <button class="btn primary" id="quickConfetti">Confetti</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="overlay"><div id="modal"></div></div>
+
+  <!-- Audio element for surprises -->
+  <audio id="player" controls style="display:none"></audio>
+
+  <script>
+    // Simple single-file site with localStorage persistence
+    const KEY = 'moments-site-v1';
+    const defaultData = {
+      counts: [
+        {id: id(), title:'Anniversary', date: futureISO(14), message:'Happy anniversary! Surprise: open the playlist.', surpriseType:'song'},
+        {id: id(), title:'Her Birthday', date: futureISO(60), message:'Make a wish!', surpriseType:null}
+      ],
+      images: [], // {name,dataURL,date}
+      notes: [],
+      startDate: null
+    }
+
+    function id(){ return Math.random().toString(36).slice(2,10) }
+    function futureISO(days){ const d=new Date(); d.setDate(d.getDate()+days); d.setHours(9,0,0,0); return d.toISOString() }
+
+    let data = load();
+
+    function load(){ try{ const raw = localStorage.getItem(KEY); if(!raw) return JSON.parse(JSON.stringify(defaultData)); return Object.assign({}, defaultData, JSON.parse(raw)); }catch(e){return JSON.parse(JSON.stringify(defaultData)) } }
+    function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+
+    // UI refs
+    const countGrid = document.getElementById('countGrid');
+    const gallery = document.getElementById('gallery');
+    const notesList = document.getElementById('notesList');
+    const stats = document.getElementById('stats');
+
+    // Render
+    function render(){
+      renderCounts(); renderGallery(); renderNotes(); renderStats();
+    }
+
+    function renderCounts(){ countGrid.innerHTML='';
+      if(data.counts.length===0){ countGrid.innerHTML='<div class="count-card"><div class="muted">No countdowns yet — add one.</div></div>'; return }
+      data.counts.forEach(c=>{
+        const card = document.createElement('div'); card.className='count-card'; card.dataset.id=c.id;
+        const title = document.createElement('div'); title.className='count-title'; title.textContent = c.title;
+        const sub = document.createElement('div'); sub.className='count-sub'; sub.textContent = new Date(c.date).toLocaleString();
+        const timeRow = document.createElement('div'); timeRow.className='time-row';
+        const times = calcTimeParts(new Date(c.date));
+        ['days','hrs','mins','secs'].forEach(k=>{ const p = document.createElement('div'); p.className='time-pill'; p.textContent = times[k]; timeRow.appendChild(p); });
+        const actions = document.createElement('div'); actions.className='card-actions';
+        const edit = document.createElement('button'); edit.className='btn'; edit.textContent='Edit'; edit.onclick = ()=>openEditCountdown(c.id);
+        const del = document.createElement('button'); del.className='btn'; del.textContent='Delete'; del.onclick = ()=>{ if(confirm('Delete this countdown?')){ data.counts = data.counts.filter(x=>x.id!==c.id); save(); render(); } }
+        actions.appendChild(edit); actions.appendChild(del);
+
+        card.appendChild(title); card.appendChild(sub); card.appendChild(timeRow); card.appendChild(actions);
+        // click to view surprise when zero
+        card.addEventListener('click', (e)=>{ if(e.target===edit||e.target===del) return; if(new Date(c.date) - new Date() <= 0){ showSurprise(c) } else { openEditCountdown(c.id) } });
+        countGrid.appendChild(card);
+      })
+    }
+
+    function calcTimeParts(target){ let diff = Math.max(0, new Date(target) - new Date()); const days = Math.floor(diff/(1000*60*60*24)); diff -= days*(1000*60*60*24); const hrs = Math.floor(diff/(1000*60*60)); diff -= hrs*(1000*60*60); const mins = Math.floor(diff/(1000*60)); diff -= mins*(1000*60); const secs = Math.floor(diff/1000); return {days:days+'d', hrs:hrs+'h', mins:mins+'m', secs:secs+'s'} }
+
+    // Gallery
+    function renderGallery(){ gallery.innerHTML=''; data.images.slice().reverse().forEach((img, idx)=>{
+      const d = document.createElement('div'); d.className='thumb'; const i = document.createElement('img'); i.src = img.data; i.alt = img.name || 'photo'; d.appendChild(i); d.addEventListener('click', ()=>openImageViewer(img)); gallery.appendChild(d);
+    }) }
+
+    function renderNotes(){ notesList.innerHTML=''; data.notes.slice().reverse().forEach(n=>{
+      const div = document.createElement('div'); div.className='note'; div.innerHTML = `<div class='muted small'>${new Date(n.date).toLocaleString()}</div><div style='margin-top:8px'>${escapeHtml(n.text)}</div>`; notesList.appendChild(div);
+    }) }
+
+    function renderStats(){ stats.innerHTML=''; const totalCounts = data.counts.length; const images = data.images.length; const notes = data.notes.length; addStat(`${totalCounts} countdowns`); addStat(`${images} photos`); addStat(`${notes} notes`);
+      if(data.startDate){ const days = Math.floor((new Date() - new Date(data.startDate))/(1000*60*60*24)); addStat(`${days} days together`) } else { addStat('Set a start date', true) }
+    }
+    function addStat(text, faded=false){ const p = document.createElement('div'); p.style.padding='8px 10px'; p.style.borderRadius='10px'; p.style.background='linear-gradient(180deg,#fff,#fff6f7)'; p.style.border='1px solid rgba(0,0,0,0.04)'; p.style.fontWeight='700'; p.style.fontSize='13px'; p.textContent=text; if(faded) p.style.opacity=0.6; stats.appendChild(p) }
+
+    // Helpers
+    function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+    // Add countdown
+    document.getElementById('addCountdownBtn').addEventListener('click', ()=>{
+      openModal(`<h2>Add Countdown</h2><div style='display:flex;flex-direction:column;gap:8px'><input id='ctTitle' placeholder='Title' /><input id='ctDate' type='date' /><input id='ctTime' type='text' placeholder='Optional time (HH:MM)' /><textarea id='ctMsg' placeholder='Optional surprise message' style='min-height:80px;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)'></textarea><div style='display:flex;justify-content:flex-end;gap:8px'><button class='btn' id='saveCT'>Save</button></div></div>`);
+      document.getElementById('saveCT').addEventListener('click', ()=>{
+        const t = document.getElementById('ctTitle').value.trim(); const d = document.getElementById('ctDate').value; const tm = document.getElementById('ctTime').value.trim(); const msg = document.getElementById('ctMsg').value.trim(); if(!t||!d) return alert('Provide title and date'); const iso = new Date(d + (tm?('T'+tm):'T09:00') ).toISOString(); data.counts.push({id:id(), title:t, date:iso, message:msg, surpriseType:msg? 'message': null}); save(); closeModal(); render(); });
+    })
+
+    function openEditCountdown(cid){ const c = data.counts.find(x=>x.id===cid); if(!c) return; openModal(`<h2>Edit: ${escapeHtml(c.title)}</h2><div style='display:flex;flex-direction:column;gap:8px'><input id='ctTitle' value='${escapeHtml(c.title)}' /><input id='ctDate' type='date' value='${new Date(c.date).toISOString().split('T')[0]}' /><input id='ctTime' type='text' value='${new Date(c.date).toTimeString().slice(0,5)}' /><textarea id='ctMsg' style='min-height:80px;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)'>${escapeHtml(c.message||'')}</textarea><div style='display:flex;justify-content:space-between;gap:8px'><button class='btn' id='delCT'>Delete</button><div><button class='btn' id='cancelCT'>Cancel</button><button class='btn primary' id='saveCT'>Save</button></div></div></div>`);
+      document.getElementById('delCT').addEventListener('click', ()=>{ if(confirm('Delete?')){ data.counts = data.counts.filter(x=>x.id!==cid); save(); closeModal(); render(); } });
+      document.getElementById('cancelCT').addEventListener('click', ()=>closeModal());
+      document.getElementById('saveCT').addEventListener('click', ()=>{ const t = document.getElementById('ctTitle').value.trim(); const d = document.getElementById('ctDate').value; const tm = document.getElementById('ctTime').value.trim(); const msg = document.getElementById('ctMsg').value.trim(); if(!t||!d) return alert('Title & date required'); c.title = t; c.date = new Date(d + (tm?('T'+tm):'T09:00')).toISOString(); c.message = msg; c.surpriseType = msg? 'message': null; save(); closeModal(); render(); });
+    }
+
+    // Image upload
+    document.getElementById('uploadImg').addEventListener('change', async function(){ const f = this.files[0]; if(!f) return; const dataURL = await readFileAsDataURL(f); data.images.push({name:f.name,date:new Date().toISOString(),data:dataURL}); save(); render(); this.value=''; });
+
+    function readFileAsDataURL(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }) }
+
+    // Notes
+    document.getElementById('addNoteBtn').addEventListener('click', ()=>{
+      openModal(`<h2>Add Note</h2><textarea id='noteText' style='width:100%;min-height:100px;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)'></textarea><div style='display:flex;justify-content:flex-end;margin-top:8px'><button class='btn primary' id='saveNote'>Save</button></div>`);
+      document.getElementById('saveNote').addEventListener('click', ()=>{ const t = document.getElementById('noteText').value.trim(); if(!t) return alert('Write something'); data.notes.push({text:t,date:new Date().toISOString()}); save(); closeModal(); render(); });
+    })
+
+    // Image viewer
+    function openImageViewer(img){ openModal(`<div style='display:flex;flex-direction:column;gap:8px;align-items:center;'><img src='${img.data}' style='max-width:100%;border-radius:10px'><div class='muted small'>${new Date(img.date).toLocaleString()}</div></div>`); }
+
+    // Modal helpers
+    const overlay = document.getElementById('overlay'); const modal = document.getElementById('modal');
+    function openModal(html){ overlay.style.display='flex'; modal.innerHTML = html + `<div style='display:flex;justify-content:flex-end;margin-top:12px'><button class='btn' id='closeModal'>Close</button></div>`; document.getElementById('closeModal').addEventListener('click', closeModal); }
+    function closeModal(){ overlay.style.display='none'; modal.innerHTML=''; }
+
+    // Surprise logic
+    document.getElementById('surpriseBtn').addEventListener('click', ()=>{ // show a curated surprise
+      const html = `<h2>Surprise</h2><p class='muted'>A little something to make them smile</p><div style='display:flex;gap:8px;margin-top:12px;flex-wrap:wrap'><button class='btn primary' id='playSong'>Play song</button><button class='btn' id='showConfetti'>Confetti</button><button class='btn' id='secretMsg'>Secret message</button></div>`;
+      openModal(html);
+      document.getElementById('playSong').addEventListener('click', ()=>{ closeModal(); playDemoSong(); });
+      document.getElementById('showConfetti').addEventListener('click', ()=>{ closeModal(); burstConfetti(); });
+      document.getElementById('secretMsg').addEventListener('click', ()=>{ closeModal(); openModal(`<h2>Secret</h2><p class='muted'>Type a message they will love</p><textarea id='secretText' style='width:100%;min-height:90px'></textarea><div style='display:flex;justify-content:flex-end;margin-top:8px'><button class='btn primary' id='saveSecret'>Save</button></div>`); document.getElementById('saveSecret').addEventListener('click', ()=>{ const t=document.getElementById('secretText').value.trim(); if(!t) return alert('Write something'); data.notes.push({text:'(Secret) '+t,date:new Date().toISOString()}); save(); closeModal(); render(); }) });
+    })
+
+    // Quick confetti
+    document.getElementById('quickConfetti').addEventListener('click', ()=>burstConfetti());
+
+    function burstConfetti(){ const c=document.createElement('canvas'); c.style.position='fixed'; c.style.left=0; c.style.top=0; c.width=innerWidth; c.height=innerHeight; c.style.pointerEvents='none'; document.body.appendChild(c); const ctx=c.getContext('2d'); const pieces=[]; for(let i=0;i<120;i++){ pieces.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-0.5)*12,vy:(Math.random()-1.5)*12,r:Math.random()*6+4,col:`hsl(${Math.random()*60+330},80%,60%)`}) } let t=0; const id = setInterval(()=>{ t++; ctx.clearRect(0,0,c.width,c.height); pieces.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.35; p.vx*=0.995; ctx.fillStyle=p.col; ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r,p.r*0.6,0,0,Math.PI*2); ctx.fill(); }); if(t>140){ clearInterval(id); c.remove(); } },16); }
+
+    // Demo song (tiny beep melody generated as data URI)
+    function playDemoSong(){ const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); const g = ctx.createGain(); o.type='sine'; o.connect(g); g.connect(ctx.destination); g.gain.value=0; const seq = [0,3,5,7,5,3,0]; let i=0; o.start(); const step = setInterval(()=>{ if(i>=seq.length){ clearInterval(step); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.5); o.stop(ctx.currentTime+0.5); return } const freq = 440 * Math.pow(2, seq[i]/12); o.frequency.setValueAtTime(freq, ctx.currentTime); g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(0.08, ctx.currentTime+0.02); g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime+0.32); i++; }, 220); burstConfetti(); }
+
+    // Show surprise attached to countdown
+    function showSurprise(count){ if(!count) return; if(count.surpriseType==='message' && count.message){ openModal(`<h2>${escapeHtml(count.title)}</h2><div class='muted small'>${new Date(count.date).toLocaleString()}</div><div style='margin-top:10px'>${escapeHtml(count.message)}</div><div style='display:flex;justify-content:flex-end;margin-top:12px'><button class='btn' id='okSur'>Close</button></div>`); document.getElementById('okSur').addEventListener('click', closeModal); } else { openModal(`<h2>${escapeHtml(count.title)}</h2><p class='muted'>No surprise set — but here's a little confetti!</p><div style='display:flex;justify-content:flex-end;margin-top:12px'><button class='btn' id='okSur'>Yay</button></div>`); document.getElementById('okSur').addEventListener('click', ()=>{ closeModal(); burstConfetti(); }); } }
+
+    // Export
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'moments-data.json'; a.click(); URL.revokeObjectURL(url);
+    })
+
+    // Utilities
+    function openEditCountdownById(cid){ openEditCountdown(cid); }
+
+    // Periodic countdown update
+    setInterval(()=>{ // update time pills
+      document.querySelectorAll('.count-card').forEach(el=>{
+        const cid = el.dataset.id; const c = data.counts.find(x=>x.id===cid); if(!c) return; const parts = calcTimeParts(new Date(c.date)); const pills = el.querySelectorAll('.time-pill'); if(pills[0]) pills[0].textContent = parts.days; if(pills[1]) pills[1].textContent = parts.hrs; if(pills[2]) pills[2].textContent = parts.mins; if(pills[3]) pills[3].textContent = parts.secs;
+        // if reached zero, highlight
+        if(new Date(c.date) - new Date() <= 0){ el.style.border = '1px solid rgba(255,107,129,0.28)'; }
+      }); }, 900);
+
+    // Small accessible keyboard close
+    window.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+    // On load
+    render();
+
+    // IntersectionObserver for reveal animations
+    const io = new IntersectionObserver(entries=>{ entries.forEach(ent=>{ if(ent.isIntersecting) ent.target.classList.add('visible'); }); },{threshold:0.12});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+    // Small helper to show image in modal when clicked
+    function showImageInModal(src){ openModal(`<img src='${src}' style='max-width:100%;border-radius:12px' />`); }
+
+    // Small helper to load initial demo state if empty
+    if(!localStorage.getItem(KEY)){ save(); }
+
+    // Expose for debugging
+    window._moments = {data, render, save};
+  </script>
+</body>
+</html>
